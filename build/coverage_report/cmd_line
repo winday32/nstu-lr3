@@ -1,0 +1,1 @@
+genhtml coverage.filtered.info --output-directory coverage_report --title 'Покрытие кода тестами - build' --show-details --legend --quiet

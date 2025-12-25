@@ -1,0 +1,1 @@
+/usr/bin/c++ -g CMakeFiles/main_app.dir/Array.cpp.o CMakeFiles/main_app.dir/ForwardList.cpp.o CMakeFiles/main_app.dir/DoubleList.cpp.o CMakeFiles/main_app.dir/Stack.cpp.o CMakeFiles/main_app.dir/Queue.cpp.o CMakeFiles/main_app.dir/FullBinaryTree.cpp.o CMakeFiles/main_app.dir/main.cpp.o -o bin/main_app  -lgcov 

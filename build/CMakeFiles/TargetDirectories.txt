@@ -1,0 +1,7 @@
+/home/koynov/nstu/lr3/build/CMakeFiles/main_app.dir
+/home/koynov/nstu/lr3/build/CMakeFiles/tests.dir
+/home/koynov/nstu/lr3/build/CMakeFiles/run_tests.dir
+/home/koynov/nstu/lr3/build/CMakeFiles/coverage_report.dir
+/home/koynov/nstu/lr3/build/CMakeFiles/run_main.dir
+/home/koynov/nstu/lr3/build/CMakeFiles/edit_cache.dir
+/home/koynov/nstu/lr3/build/CMakeFiles/rebuild_cache.dir
