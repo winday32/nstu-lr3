@@ -4,10 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"go-lab3/internal/array"
+	"go-lab3/internal/hashtable"
 	"go-lab3/internal/list"
 	"go-lab3/internal/queue"
 	"go-lab3/internal/stack"
 	"go-lab3/internal/tree"
+	"os"
 )
 
 // ArrayJSONWrapper для JSON сериализации Array
@@ -116,6 +118,7 @@ func UnmarshalStackFromJSON(data []byte) (*stack.Stack, error) {
 	}
 	
 	st := stack.NewStack()
+	// Важно добавлять в обратном порядке для сохранения порядка стека (LIFO)
 	for i := len(wrapper.Keys) - 1; i >= 0; i-- {
 		if err := st.Push(wrapper.Keys[i]); err != nil {
 			return nil, err
@@ -177,4 +180,122 @@ func UnmarshalBinaryTreeFromJSON(data []byte) (*tree.BTree, error) {
 	}
 	
 	return bt, nil
+}
+
+// HashTableJSONWrapper для JSON сериализации HashTable
+type HashTableJSONWrapper struct {
+	Items []hashtable.Item `json:"items"`
+	Size  int              `json:"size"`
+}
+
+func MarshalHashTableToJSON(ht *hashtable.HashTable) ([]byte, error) {
+	wrapper := HashTableJSONWrapper{
+		Items: ht.GetAllItems(),
+		Size:  ht.Size(),
+	}
+	
+	return json.Marshal(wrapper)
+}
+
+func UnmarshalHashTableFromJSON(data []byte) (*hashtable.HashTable, error) {
+	var wrapper HashTableJSONWrapper
+	if err := json.Unmarshal(data, &wrapper); err != nil {
+		return nil, err
+	}
+	
+	// Начальная емкость в 2 раза больше количества элементов
+	initialCapacity := len(wrapper.Items) * 2
+	if initialCapacity < 16 {
+		initialCapacity = 16
+	}
+	
+	ht := hashtable.NewHashTable(initialCapacity)
+	for _, item := range wrapper.Items {
+		ht.Insert(item.Key, item.Value)
+	}
+	
+	return ht, nil
+}
+
+// SaveToJSONFile сохраняет любую структуру данных в JSON файл
+func SaveToJSONFile(filename string, data interface{}) error {
+	jsonData, err := json.MarshalIndent(data, "", "  ")
+	if err != nil {
+		return fmt.Errorf("json marshal error: %v", err)
+	}
+	
+	// Используем WriteFile из os пакета
+	err = os.WriteFile(filename, jsonData, 0644)
+	if err != nil {
+		return fmt.Errorf("file write error: %v", err)
+	}
+	
+	return nil
+}
+
+// LoadFromJSONFile загружает любую структуру данных из JSON файла
+func LoadFromJSONFile(filename string, data interface{}) error {
+	fileData, err := os.ReadFile(filename)
+	if err != nil {
+		return fmt.Errorf("file read error: %v", err)
+	}
+	
+	if err := json.Unmarshal(fileData, data); err != nil {
+		return fmt.Errorf("json unmarshal error: %v", err)
+	}
+	
+	return nil
+}
+
+// CompareSizes сравнивает размеры JSON и Gob сериализации
+func CompareSizes(jsonData []byte, gobData []byte) (int, int, float64) {
+	jsonSize := len(jsonData)
+	gobSize := len(gobData)
+	
+	percentage := 0.0
+	if jsonSize > 0 {
+		percentage = float64(gobSize) / float64(jsonSize) * 100
+	}
+	
+	return jsonSize, gobSize, percentage
+}
+
+// SaveHashTableToJSONFile сохраняет хеш-таблицу в JSON файл
+func SaveHashTableToJSONFile(ht *hashtable.HashTable, filename string) error {
+	jsonData, err := MarshalHashTableToJSON(ht)
+	if err != nil {
+		return err
+	}
+	
+	return os.WriteFile(filename, jsonData, 0644)
+}
+
+// LoadHashTableFromJSONFile загружает хеш-таблицу из JSON файла
+func LoadHashTableFromJSONFile(filename string) (*hashtable.HashTable, error) {
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		return nil, err
+	}
+	
+	return UnmarshalHashTableFromJSON(data)
+}
+
+// SaveArrayToJSONFile сохраняет массив в JSON файл
+func SaveArrayToJSONFile(arr *array.Array, filename string) error {
+	jsonData, err := MarshalArrayToJSON(arr)
+	if err != nil {
+		return err
+	}
+	
+	return os.WriteFile(filename, jsonData, 0644)
+}
+
+// LoadArrayFromJSONFile загружает массив из JSON файла
+func LoadArrayFromJSONFile(filename string) (*array.Array, error) {
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		return nil, err
+	}
+	
+	return UnmarshalArrayFromJSON(data)
 }

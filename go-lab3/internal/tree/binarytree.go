@@ -217,7 +217,7 @@ func (t *BTree) Print() {
 	fmt.Println("]")
 }
 
-// GetAllKeysBFS возвращает все ключи в порядке обхода в ширину (для fileio)
+// GetAllKeysBFS возвращает все ключи в порядке обхода в ширину
 func (t *BTree) GetAllKeysBFS() []int {
 	keys := make([]int, 0)
 	if t.Root == nil {
